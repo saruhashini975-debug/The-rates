@@ -1,0 +1,1453 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VECTOR MATRIX X</title>
+
+<style>
+:root {
+  --bg: #071426;
+  --panel: #102641;
+  --panel2: #153354;
+  --blue: #168cff;
+  --cyan: #39d5ff;
+  --text: #eaf5ff;
+  --muted: #a8c1dc;
+  --border: #285078;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+header {
+  text-align: center;
+  padding: 35px 15px;
+  background: linear-gradient(120deg,#06172c,#07559b,#071426);
+  border-bottom: 2px solid var(--cyan);
+}
+header h1 {
+  font-size: clamp(30px,5vw,48px);
+  margin: 0;
+  letter-spacing: 3px;
+  color: white;
+}
+header p { color: #c5e9ff; }
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px;
+  background: #0b1d33;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+nav a {
+  color: white;
+  text-decoration: none;
+  background: #12385c;
+  padding: 10px 15px;
+  border-radius: 7px;
+  font-size: 14px;
+}
+nav a:hover { background: var(--blue); }
+main {
+  max-width: 1150px;
+  margin: auto;
+  padding: 20px;
+}
+section {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  margin: 22px 0;
+  box-shadow: 0 8px 25px #0003;
+}
+h2 { color: var(--cyan); margin-top: 0; }
+h3 { color: #9bdcff; }
+p { line-height: 1.6; color: var(--muted); }
+button, select, input {
+  font: inherit;
+  border-radius: 7px;
+  padding: 10px;
+}
+button {
+  background: var(--blue);
+  color: white;
+  border: none;
+  cursor: pointer;
+  margin: 5px 3px;
+  font-weight: bold;
+}
+button:hover { background: #0066cc; }
+select, input {
+  background: #071a30;
+  color: white;
+  border: 1px solid #39709e;
+  width: 100%;
+  min-width: 0;
+}
+label {
+  display: block;
+  color: #c4e5ff;
+  font-size: 14px;
+  margin: 10px 0 5px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+  gap: 18px;
+}
+.matrix-grid {
+  display: grid;
+  gap: 7px;
+  max-width: 350px;
+  margin: 12px 0;
+}
+.matrix-cell { width: 100%; text-align: center; }
+.result {
+  background: #06182b;
+  border: 1px solid #27618e;
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 15px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  line-height: 1.7;
+  color: #a9edff;
+}
+.canvas-wrap {
+  background: #06182b;
+  border: 1px solid #27618e;
+  border-radius: 10px;
+  padding: 8px;
+  margin-top: 15px;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 360px;
+  touch-action: none;
+  cursor: grab;
+}
+canvas:active { cursor: grabbing; }
+.small { font-size: 13px; color: #a8c1dc; }
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #9bb9d6;
+}
+hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>VECTOR MATRIX X</h1>
+  <p>An Integrated Matrix-Vector Transformation and Reverse Analysis Simulator</p>
+  <p>Explore • Calculate • Transform • Visualize • Reverse</p>
+</header>
+
+<nav>
+  <a href="#matrix">Matrix Lab</a>
+  <a href="#linear">Linear Solver</a>
+  <a href="#vector">Vector Transformation</a>
+  <a href="#about">About</a>
+</nav>
+
+<main>
+
+<!-- MATRIX LAB -->
+<section id="matrix">
+<h2>01. MATRIX LAB</h2>
+<p>Perform matrix calculations using 2×2 and 3×3 matrices.</p>
+
+<div class="grid">
+  <div>
+    <label for="matrixSize">Select Matrix Size</label>
+    <select id="matrixSize" onchange="buildMatrices()">
+      <option value="2">2 × 2 Matrix</option>
+      <option value="3">3 × 3 Matrix</option>
+    </select>
+  </div>
+  <div>
+    <label for="matrixOperation">Select Operation</label>
+    <select id="matrixOperation">
+      <option value="add">Addition (A + B)</option>
+      <option value="subtract">Subtraction (A - B)</option>
+      <option value="multiply">Multiplication (A × B)</option>
+      <option value="divide">Division (A × B⁻¹)</option>
+      <option value="detA">Determinant of A</option>
+      <option value="detB">Determinant of B</option>
+      <option value="invA">Inverse of A</option>
+      <option value="invB">Inverse of B</option>
+      <option value="transA">Transpose of A</option>
+      <option value="transB">Transpose of B</option>
+    </select>
+  </div>
+</div>
+
+<div class="grid">
+  <div>
+    <h3>Matrix A</h3>
+    <div id="matrixA" class="matrix-grid"></div>
+  </div>
+  <div>
+    <h3>Matrix B</h3>
+    <div id="matrixB" class="matrix-grid"></div>
+  </div>
+</div>
+
+<button onclick="calculateMatrix()">Calculate Matrix</button>
+<button onclick="resetMatrices()">Reset Matrices</button>
+<div id="matrixResult" class="result">Your matrix result will appear here.</div>
+</section>
+
+<!-- LINEAR SYSTEM -->
+<section id="linear">
+<h2>02. LINEAR SYSTEM SOLVER</h2>
+<p>Solve two simultaneous linear equations using the matrix method.</p>
+
+<div class="grid">
+  <div>
+    <label>Equation 1: a₁x + b₁y = c₁</label>
+    <div class="grid">
+      <input id="a1" type="number" value="2" placeholder="a1">
+      <input id="b1" type="number" value="1" placeholder="b1">
+      <input id="c1" type="number" value="7" placeholder="c1">
+    </div>
+  </div>
+  <div>
+    <label>Equation 2: a₂x + b₂y = c₂</label>
+    <div class="grid">
+      <input id="a2" type="number" value="1" placeholder="a2">
+      <input id="b2" type="number" value="2" placeholder="b2">
+      <input id="c2" type="number" value="5" placeholder="c2">
+    </div>
+  </div>
+</div>
+
+<button onclick="solveLinear()">Solve Equations</button>
+<div id="linearResult" class="result">Enter your equations to find x and y.</div>
+</section>
+
+<!-- VECTOR TRANSFORMATION -->
+<section id="vector">
+<h2>03. VECTOR TRANSFORMATION LAB</h2>
+<p>Transform vectors using matrix operations in two-dimensional and three-dimensional space.</p>
+
+<div class="grid">
+  <div>
+    <label for="vectorDimension">Select Vector Dimension</label>
+    <select id="vectorDimension" onchange="changeVectorDimension()">
+      <option value="2">2D Vector</option>
+      <option value="3">3D Vector</option>
+    </select>
+  </div>
+  <div>
+    <label for="transformType">Transformation Type</label>
+    <select id="transformType" onchange="updateTransformFields()">
+      <option value="rotate">Rotation</option>
+      <option value="scale">Scaling</option>
+      <option value="reflect">Reflection</option>
+      <option value="shear">Shear</option>
+      <option value="custom">Custom Matrix</option>
+    </select>
+  </div>
+</div>
+
+<h3>Input Vector</h3>
+<div class="grid">
+  <div>
+    <label>X value</label>
+    <input type="number" id="vx" value="3" step="any">
+  </div>
+  <div>
+    <label>Y value</label>
+    <input type="number" id="vy" value="1" step="any">
+  </div>
+  <div id="zInput" style="display:none">
+    <label>Z value</label>
+    <input type="number" id="vz" value="2" step="any">
+  </div>
+</div>
+
+<div id="angleArea">
+  <label id="angleLabel">Rotation angle (degrees)</label>
+  <input type="number" id="angle" value="30">
+</div>
+
+<div id="scaleArea" style="display:none">
+  <label>Scale factor</label>
+  <input type="number" id="scaleFactor" value="2" step="any">
+</div>
+
+<div id="customArea" style="display:none">
+  <h3>Custom Transformation Matrix</h3>
+  <div id="customMatrix" class="matrix-grid"></div>
+</div>
+
+<button onclick="transformVector()">Transform Vector</button>
+<button onclick="reverseVector()">Reverse Transformation</button>
+<button onclick="resetVector()">Reset Vector</button>
+
+<div id="vectorResult" class="result">Your vector transformation result will appear here.</div>
+
+<hr>
+
+<h3>Vector Visualization</h3>
+<p id="canvasHelp">The original vector and transformed vector are displayed on the graph.</p>
+<div class="canvas-wrap">
+  <canvas id="vectorCanvas" width="900" height="500"></canvas>
+</div>
+<p class="small" id="dragHelp">In 3D mode, drag the graph with your mouse to rotate the viewing angle.</p>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+<h2>04. ABOUT VECTOR MATRIX X</h2>
+<p>
+VECTOR MATRIX X is an educational mathematical simulator that connects
+matrix calculations, vector transformations, visualization and reverse
+analysis in one interactive platform.
+</p>
+
+<h3>What makes this simulator different?</h3>
+<p>
+A basic matrix calculator mainly performs numerical calculations.
+VECTOR MATRIX X combines matrix operations with vector transformations,
+visual representations and reverse solving. This lets users explore
+both the forward transformation and the process of recovering the
+original vector.
+</p>
+
+<h3>Applications</h3>
+<ul>
+  <li>Computer graphics and animation</li>
+  <li>Robotics and movement calculations</li>
+  <li>Engineering transformations</li>
+  <li>Coordinate geometry</li>
+  <li>Mathematical learning and experimentation</li>
+</ul>
+</section>
+
+</main>
+
+<footer>
+  VECTOR MATRIX X | Math Expo Project
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const EPS = 1e-10;
+
+let lastTransform = null;
+let lastOriginal = null;
+let lastTransformed = null;
+let viewYaw = -0.65;
+let viewPitch = 0.45;
+let dragging = false;
+let lastPointer = null;
+
+function cleanNumber(n) {
+  if (Math.abs(n) < 1e-9) return 0;
+  return Number(n.toFixed(6));
+}
+
+function formatMatrix(M) {
+  return M.map(row => "[ " + row.map(v => String(cleanNumber(v))).join("   ") + " ]").join("\n");
+}
+
+function readNumber(id) {
+  const value = Number($(id).value);
+  if (!Number.isFinite(value)) throw new Error("Please enter valid numbers.");
+  return value;
+}
+
+function makeMatrixInputs(container, n, prefix) {
+  const area = $(container);
+  area.innerHTML = "";
+  area.style.gridTemplateColumns = `repeat(${n}, minmax(55px, 1fr))`;
+
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      const input = document.createElement("input");
+      input.type = "number";
+      input.step = "any";
+      input.className = "matrix-cell";
+      input.id = `${prefix}_${r}_${c}`;
+      input.value = r === c ? "1" : "0";
+      input.setAttribute("aria-label", `${prefix} row ${r+1} column ${c+1}`);
+      area.appendChild(input);
+    }
+  }
+}
+
+function readMatrix(prefix, n) {
+  const M = [];
+  for (let r = 0; r < n; r++) {
+    const row = [];
+    for (let c = 0; c < n; c++) {
+      const v = Number($(`${prefix}_${r}_${c}`).value);
+      if (!Number.isFinite(v)) throw new Error("Enter valid matrix values.");
+      row.push(v);
+    }
+    M.push(row);
+  }
+  return M;
+}
+
+function buildMatrices() {
+  const n = Number($("matrixSize").value);
+  makeMatrixInputs("matrixA", n, "A");
+  makeMatrixInputs("matrixB", n, "B");
+  $("matrixResult").textContent = "Enter matrix values and choose an operation.";
+}
+
+function resetMatrices() {
+  buildMatrices();
+}
+
+function addMatrices(A, B) {
+  return A.map((row, i) => row.map((v, j) => v + B[i][j]));
+}
+
+function subtractMatrices(A, B) {
+  return A.map((row, i) => row.map((v, j) => v - B[i][j]));
+}
+
+function multiplyMatrices(A, B) {
+  const n = A.length;
+  return A.map((row, i) =>
+    B[0].map((_, j) =>
+      row.reduce((sum, value, k) => sum + value * B[k][j], 0)
+    )
+  );
+}
+
+function transposeMatrix(A) {
+  return A[0].map((_, j) => A.map(row => row[j]));
+}
+
+function determinant(A) {
+  const n = A.length;
+  const M = A.map(row => [...row]);
+  let det = 1;
+
+  for (let i = 0; i < n; i++) {
+    let pivot = i;
+    for (let r = i + 1; r < n; r++) {
+      if (Math.abs(M[r][i]) > Math.abs(M[pivot][i])) pivot = r;
+    }
+
+    if (Math.abs(M[pivot][i]) < EPS) return 0;
+
+    if (pivot !== i) {
+      [M[i], M[pivot]] = [M[pivot], M[i]];
+      det *= -1;
+    }
+
+    const p = M[i][i];
+    det *= p;
+
+    for (let r = i + 1; r < n; r++) {
+      const factor = M[r][i] / p;
+      for (let c = i + 1; c < n; c++) {
+        M[r][c] -= factor * M[i][c];
+      }
+    }
+  }
+  return det;
+}
+
+function inverseMatrix(A) {
+  const n = A.length;
+  const M = A.map((row, i) =>
+    [...row, ...row.map((_, j) => i === j ? 1 : 0)]
+  );
+
+  for (let i = 0; i < n; i++) {
+    let pivot = i;
+    for (let r = i + 1; r < n; r++) {
+      if (Math.abs(M[r][i]) > Math.abs(M[pivot][i])) pivot = r;
+    }
+
+    if (Math.abs(M[pivot][i]) < EPS) {
+      throw new Error("This matrix is singular. Its inverse does not exist.");
+    }
+
+    [M[i], M[pivot]] = [M[pivot], M[i]];
+
+    const divisor = M[i][i];
+    for (let c = 0; c < 2*n; c++) M[i][c] /= divisor;
+
+    for (let r = 0; r < n; r++) {
+      if (r === i) continue;
+      const factor = M[r][i];
+      for (let c = 0; c < 2*n; c++) {
+        M[r][c] -= factor * M[i][c];
+      }
+    }
+  }
+
+  return M.map(row => row.slice(n));
+}
+
+function calculateMatrix() {
+  try {
+    const n = Number($("matrixSize").value);
+    const A = readMatrix("A", n);
+    const B = readMatrix("B", n);
+    const op = $("matrixOperation").value;
+    let output = "";
+
+    if (op === "add") output = formatMatrix(addMatrices(A, B));
+    if (op === "subtract") output = formatMatrix(subtractMatrices(A, B));
+    if (op === "multiply") output = formatMatrix(multiplyMatrices(A, B));
+    if (op === "divide") output = formatMatrix(multiplyMatrices(A, inverseMatrix(B)));
+    if (op === "detA") output = "Determinant of A = " + cleanNumber(determinant(A));
+    if (op === "detB") output = "Determinant of B = " + cleanNumber(determinant(B));
+    if (op === "invA") output = formatMatrix(inverseMatrix(A));
+    if (op === "invB") output = formatMatrix(inverseMatrix(B));
+    if (op === "transA") output = formatMatrix(transposeMatrix(A));
+    if (op === "transB") output = formatMatrix(transposeMatrix(B));
+
+    $("matrixResult").textContent = output;
+  } catch (error) {
+    $("matrixResult").textContent = "Error: " + error.message;
+  }
+}
+
+// LINEAR SYSTEM SOLVER
+function solveLinear() {
+  try {
+    const a1 = readNumber("a1");
+    const b1 = readNumber("b1");
+    const c1 = readNumber("c1");
+    const a2 = readNumber("a2");
+    const b2 = readNumber("b2");
+    const c2 = readNumber("c2");
+
+    const A = [[a1,b1],[a2,b2]];
+    const det = determinant(A);
+
+    if (Math.abs(det) < EPS) {
+      $("linearResult").textContent =
+        "The determinant is zero. There is no unique solution.";
+      return;
+    }
+
+    const inv = inverseMatrix(A);
+    const answer = multiplyVector(inv, [c1,c2]);
+
+    $("linearResult").textContent =
+      "Coefficient Matrix:\n" + formatMatrix(A) +
+      "\n\nDeterminant = " + cleanNumber(det) +
+      "\n\nx = " + cleanNumber(answer[0]) +
+      "\ny = " + cleanNumber(answer[1]);
+  } catch (error) {
+    $("linearResult").textContent = "Error: " + error.message;
+  }
+}
+
+// VECTOR TRANSFORMATION
+function changeVectorDimension() {
+  const n = Number($("vectorDimension").value);
+  $("zInput").style.display = n === 3 ? "block" : "none";
+  updateTransformFields();
+  lastTransform = null;
+  lastOriginal = null;
+  lastTransformed = null;
+  $("vectorResult").textContent = "Choose a transformation and calculate.";
+  drawGraph();
+}
+
+function updateTransformFields() {
+  const n = Number($("vectorDimension").value);
+  const type = $("transformType").value;
+
+  $("angleArea").style.display = type === "rotate" ? "block" : "none";
+  $("scaleArea").style.display = type === "scale" ? "block" : "none";
+  $("customArea").style.display = type === "custom" ? "block" : "none";
+
+  if (type === "custom") {
+    makeMatrixInputs("customMatrix", n, "C");
+  }
+
+  if (type === "rotate" && n === 3) {
+    $("angleLabel").textContent = "Rotation angle (degrees)";
+  } else if (type === "rotate") {
+    $("angleLabel").textContent = "Rotation angle (degrees)";
+  }
+}
+
+function getVector() {
+  const n = Number($("vectorDimension").value);
+  const v = [readNumber("vx"), readNumber("vy")];
+  if (n === 3) v.push(readNumber("vz"));
+  return v;
+}
+
+function makeTransformMatrix() {
+  const n = Number($("vectorDimension").value);
+  const type = $("transformType").value;
+  const I = Array.from({length:n}, (_,r) =>
+    Array.from({length:n}, (_,c) => r === c ? 1 : 0)
+  );
+
+  if (type === "custom") return readMatrix("C", n);
+
+  if (type === "scale") {
+    const s = readNumber("scaleFactor");
+    return I.map(row => row.map(v => v * s));
+  }
+
+  if (type === "reflect") {
+    if (n === 2) return [[1,0],[0,-1]];
+    return [[1,0,0],[0,1,0],[0,0,-1]];
+  }
+
+  if (type === "shear") {
+    if (n === 2) return [[1,1],[0,1]];
+    return [[1,1,0],[0,1,0],[0,0,1]];
+  }
+
+  if (type === "rotate") {
+    const angle = readNumber("angle") * Math.PI / 180;
+    const c = Math.cos(angle);
+    const s = Math.sin(angle);
+
+    if (n === 2) return [[c,-s],[s,c]];
+
+    const axis = $("rotationAxis").value;
+    if (axis === "x") return [[1,0,0],[0,c,-s],[0,s,c]];
+    if (axis === "y") return [[c,0,s],[0,1,0],[-s,0,c]];
+    return [[c,-s,0],[s,c,0],[0,0,1]];
+  }
+
+  return I;
+}
+
+function multiplyVector(M, v) {
+  return M.map(row => row.reduce((sum, value, i) => sum + value*v[i], 0));
+}
+
+function transformVector() {
+  try {
+    const v = getVector();
+    const M = makeTransformMatrix();
+    const result = multiplyVector(M, v);
+
+    lastTransform = M;
+    lastOriginal = v;
+    lastTransformed = result;
+
+    $("vectorResult").textContent =
+      "Transformation Matrix:\n" + formatMatrix(M) +
+      "\n\nOriginal Vector:\n[ " + v.map(cleanNumber).join(", ") + " ]" +
+      "\n\nTransformed Vector:\n[ " + result.map(cleanNumber).join(", ") + " ]" +
+      "\n\nResult: M × V = V′";
+
+    drawGraph();
+  } catch (error) {
+    $("vectorResult").textContent = "Error: " + error.message;
+  }
+}
+
+function reverseVector() {
+  try {
+    if (!lastTransform || !lastTransformed) {
+      throw new Error("Transform a vector first.");
+    }
+
+    const inv = inverseMatrix(lastTransform);
+    const recovered = multiplyVector(inv, lastTransformed);
+
+    $("vectorResult").textContent +=
+      "\n\nReverse Analysis:\nInverse Matrix:\n" + formatMatrix(inv) +
+      "\n\nRecovered Original Vector:\n[ " +
+      recovered.map(cleanNumber).join(", ") + " ]";
+  } catch (error) {
+    $("vectorResult").textContent += "\n\nReverse Error: " + error.message;
+  }
+}
+
+function resetVector() {
+  $("vx").value = 3;
+  $("vy").value = 1;
+  $("vz").value = 2;
+  $("angle").value = 30;
+  $("scaleFactor").value = 2;
+  lastTransform = null;
+  lastOriginal = null;
+  lastTransformed = null;
+  $("vectorResult").textContent = "Vector reset. Enter new values.";
+  drawGraph();
+}
+
+// 2D AND INTERACTIVE 3D GRAPH
+function drawArrow(ctx, x1, y1, x2, y2, color, label) {
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(x1,y1);
+  ctx.lineTo(x2,y2);
+  ctx.stroke();
+
+  const a = Math.atan2(y2-y1,x2-x1);
+  const size = 10;
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-size*Math.cos(a-0.5),y2-size*Math.sin(a-0.5));
+  ctx.lineTo(x2-size*Math.cos(a+0.5),y2-size*Math.sin(a+0.5));
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.font = "bold 15px Arial";
+  ctx.fillText(label,x2+8,y2-8);
+}
+
+function project3D(v, cx, cy, scale) {
+  const [x,y,z] = v;
+
+  const cyaw = Math.cos(viewYaw);
+  const syaw = Math.sin(viewYaw);
+  const cp = Math.cos(viewPitch);
+  const sp = Math.sin(viewPitch);
+
+  const x1 = x*cyaw - y*syaw;
+  const y1 = x*syaw + y*cyaw;
+  const z1 = z;
+
+  const y2 = y1*cp - z1*sp;
+  const z2 = y1*sp + z1*cp;
+
+  return [cx+x1*scale, cy-y2*scale, z2];
+}
+
+function drawGraph() {
+  const canvas = $("vectorCanvas");
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0,0,w,h);
+
+  const n = Number($("vectorDimension").value);
+  const cx = w/2;
+  const cy = h/2;
+
+  ctx.fillStyle = "#06182b";
+  ctx.fillRect(0,0,w,h);
+
+  if (n === 2) {
+    ctx.strokeStyle = "#24496a";
+    ctx.lineWidth = 1;
+
+    for (let x=0; x<w; x+=40) {
+      ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke();
+    }
+    for (let y=0; y<h; y+=40) {
+      ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke();
+    }
+
+    drawArrow(ctx,0,cy,w,cy,"#50718e","X");
+    drawArrow(ctx,cx,h,cx,0,"#50718e","Y");
+
+    const scale = 55;
+    if (lastOriginal) {
+      drawArrow(ctx,cx,cy,cx+lastOriginal[0]*scale,cy-lastOriginal[1]*scale,
+        "#39d5ff","Original");
+    }
+    if (lastTransformed) {
+      drawArrow(ctx,cx,cy,cx+lastTransformed[0]*scale,cy-lastTransformed[1]*scale,
+        "#ffb84d","Transformed");
+    }
+  } else {
+    const scale = 65;
+    const axes = [
+      [[-4,0,0],[4,0,0],"#39d5ff","X"],
+      [[0,-4,0],[0,4,0],"#7effa1","Y"],
+      [[0,0,-4],[0,0,4],"#ffb84d","Z"]
+    ];
+
+    axes.forEach(axis => {
+      const p1 = project3D(axis[0],cx,cy,scale);
+      const p2 = project3D(axis[1],cx,cy,scale);
+      drawArrow(ctx,p1[0],p1[1],p2[0],p2[1],axis[2],axis[3]);
+    });
+
+    // Draw a light reference grid in the XY plane.
+    ctx.strokeStyle = "#173b59";
+    ctx.lineWidth = 1;
+    for (let i=-4; i<=4; i++) {
+      const a = project3D([i,-4,0],cx,cy,scale);
+      const b = project3D([i,4,0],cx,cy,scale);
+      ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
+
+      const c = project3D([-4,i,0],cx,cy,scale);
+      const d = project3D([4,i,0],cx,cy,scale);
+      ctx.beginPath(); ctx.moveTo(c[0],c[1]); ctx.lineTo(d[0],d[1]); ctx.stroke();
+    }
+
+    if (lastOriginal) {
+      const p = project3D(lastOriginal,cx,cy,scale);
+      drawArrow(ctx,cx,cy,p[0],p[1],"#39d5ff","Original");
+    }
+    if (lastTransformed) {
+      const p = project3D(lastTransformed,cx,cy,scale);
+      drawArrow(ctx,cx,cy,p[0],p[1],"#ffb84d","Transformed");
+    }
+  }
+}
+
+const canvas = $("vectorCanvas");
+canvas.addEventListener("pointerdown", e => {
+  if (Number($("vectorDimension").value) !== 3) return;
+  dragging = true;
+  lastPointer = {x:e.clientX,y:e.clientY};
+  canvas.setPointerCapture(e.pointerId);
+});
+
+canvas.addEventListener("pointermove", e => {
+  if (!dragging || !lastPointer) return;
+  const dx = e.clientX-lastPointer.x;
+  const dy = e.clientY-lastPointer.y;
+  viewYaw += dx*0.008;
+  viewPitch += dy*0.008;
+  viewPitch = Math.max(-1.5,Math.min(1.5,viewPitch));
+  lastPointer = {x:e.clientX,y:e.clientY};
+  drawGraph();
+});
+
+canvas.addEventListener("pointerup", () => {
+  dragging = false;
+  lastPointer = null;
+});
+canvas.addEventListener("pointercancel", () => {
+  dragging = false;
+  lastPointer = null;
+});
+
+// Add the 3D rotation-axis selector.
+const axisLabel = document.createElement("label");
+axisLabel.textContent = "3D Rotation Axis";
+axisLabel.htmlFor = "rotationAxis";
+const axisSelect = document.createElement("select");
+axisSelect.id = "rotationAxis";
+axisSelect.innerHTML =
+  '<option value="x">X Axis</option>' +
+  '<option value="y">Y Axis</option>' +
+  '<option value="z">Z Axis</option>';
+$("angleArea").appendChild(axisLabel);
+$("angleArea").appendChild(axisSelect);
+
+function syncRotationAxis() {
+  const is3D = Number($("vectorDimension").value) === 3;
+  axisLabel.style.display = is3D ? "block" : "none";
+  axisSelect.style.display = is3D ? "block" : "none";
+}
+
+const oldChangeVectorDimension = changeVectorDimension;
+changeVectorDimension = function() {
+  oldChangeVectorDimension();
+  syncRotationAxis();
+};
+
+buildMatrices();
+changeVectorDimension();
+syncRotationAxis();
+</script>
+
+</body>
+</html>
+
+
+<style>
+#challenge {
+  background: #102641;
+  color: #eaf5ff;
+  padding: 25px;
+  margin: 20px 0;
+  border: 1px solid #285078;
+  border-radius: 14px;
+  font-family: Arial, sans-serif;
+}
+
+#challenge h2 { color: #39d5ff; }
+#challenge h3 { color: #9bdcff; }
+
+#challenge label {
+  display: block;
+  margin: 12px 0 6px;
+  color: #c5e9ff;
+}
+
+#challenge select,
+#challenge input {
+  width: 100%;
+  padding: 11px;
+  border-radius: 7px;
+  border: 1px solid #39709e;
+  background: #071a30;
+  color: white;
+  box-sizing: border-box;
+}
+
+#challenge button {
+  background: #168cff;
+  color: white;
+  border: none;
+  padding: 11px 17px;
+  border-radius: 7px;
+  margin: 8px 5px 8px 0;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+#challenge button:hover {
+  background: #0066cc;
+}
+
+#challenge .challenge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+  gap: 15px;
+}
+
+#challenge .challenge-card {
+  background: #071a30;
+  border: 1px solid #285078;
+  padding: 15px;
+  border-radius: 9px;
+  margin-top: 15px;
+}
+
+#challenge .challenge-result {
+  background: #06182b;
+  border: 1px solid #27618e;
+  color: #a9edff;
+  padding: 17px;
+  border-radius: 9px;
+  margin-top: 15px;
+  white-space: pre-wrap;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+#challenge .challenge-score {
+  font-size: 28px;
+  font-weight: bold;
+  color: #39d5ff;
+}
+
+#challenge .challenge-progress {
+  height: 10px;
+  background: #28445e;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+#challenge .challenge-progress div {
+  height: 100%;
+  width: 0%;
+  background: #39d5ff;
+  transition: width .3s;
+}
+</style>
+
+<!-- Add this link inside your existing navigation bar:
+<a href="#challenge">Challenge Mode</a>
+-->
+
+<section id="challenge">
+
+<h2>05. MATRIX CHALLENGE MODE</h2>
+
+<p>
+Welcome to the VECTOR MATRIX X Challenge Arena!
+Test your knowledge through randomly generated matrix
+and vector problems. Earn points and improve your score.
+</p>
+
+<div class="challenge-grid">
+
+  <div>
+    <label>Difficulty Level</label>
+    <select id="chLevel">
+      <option value="easy">Easy</option>
+      <option value="medium">Medium</option>
+      <option value="hard">Hard</option>
+    </select>
+  </div>
+
+  <div>
+    <label>Challenge Category</label>
+    <select id="chCategory">
+      <option value="all">All Topics</option>
+      <option value="matrix">Matrix Operations</option>
+      <option value="vector">Vector Transformations</option>
+      <option value="reverse">Reverse Vector Solver</option>
+    </select>
+  </div>
+
+  <div>
+    <label>Matrix / Vector Size</label>
+    <select id="chSize">
+      <option value="random">Random Size</option>
+      <option value="2">2 × 2 / 2D</option>
+      <option value="3">3 × 3 / 3D</option>
+    </select>
+  </div>
+
+</div>
+
+<button onclick="CH.start()">Start Challenge</button>
+
+<div class="challenge-card">
+  <h3 id="chQuestionTitle">Ready for the challenge?</h3>
+  <div id="chQuestion">
+    Select your difficulty and category, then click Start Challenge.
+  </div>
+</div>
+
+<label for="chAnswer">Enter Your Answer</label>
+<input
+  id="chAnswer"
+  type="text"
+  placeholder="Example: 5, 10 or 1, 2, 3"
+  autocomplete="off"
+>
+
+<p style="font-size:13px;color:#a8c1dc">
+For matrix answers, enter all values row by row, separated by commas.
+Example: 1, 2, 3, 4
+</p>
+
+<button onclick="CH.check()">Submit Answer</button>
+<button onclick="CH.next()">Next Question</button>
+<button onclick="CH.reset()">Reset Score</button>
+
+<div id="chFeedback" class="challenge-result">
+Your answer feedback will appear here.
+</div>
+
+<h3>Your Performance</h3>
+
+<div class="challenge-grid">
+
+  <div class="challenge-card">
+    <p>Score</p>
+    <div class="challenge-score" id="chScore">0</div>
+  </div>
+
+  <div class="challenge-card">
+    <p>Attempted</p>
+    <div class="challenge-score" id="chAttempts">0</div>
+  </div>
+
+  <div class="challenge-card">
+    <p>Correct</p>
+    <div class="challenge-score" id="chCorrect">0</div>
+  </div>
+
+  <div class="challenge-card">
+    <p>Accuracy</p>
+    <div class="challenge-score" id="chAccuracy">0%</div>
+  </div>
+
+</div>
+
+<p>Performance Progress</p>
+<div class="challenge-progress">
+  <div id="chProgress"></div>
+</div>
+
+</section>
+
+<script>
+const CH = (() => {
+
+  let currentAnswer = [];
+  let currentQuestion = null;
+  let answered = false;
+
+  let score = 0;
+  let attempts = 0;
+  let correct = 0;
+
+  const $ = id => document.getElementById(id);
+  const EPS = 0.001;
+
+  function rand(min, max) {
+    return Math.floor(Math.random() * (max-min+1)) + min;
+  }
+
+  function clean(n) {
+    return Math.abs(n) < EPS ? 0 : Number(n.toFixed(3));
+  }
+
+  function randomMatrix(n, min=1, max=5) {
+    return Array.from({length:n}, () =>
+      Array.from({length:n}, () => rand(min,max))
+    );
+  }
+
+  function identity(n) {
+    return Array.from({length:n}, (_,i) =>
+      Array.from({length:n}, (_,j) => i===j ? 1 : 0)
+    );
+  }
+
+  function add(A,B) {
+    return A.map((r,i) => r.map((v,j) => v+B[i][j]));
+  }
+
+  function subtract(A,B) {
+    return A.map((r,i) => r.map((v,j) => v-B[i][j]));
+  }
+
+  function multiply(A,B) {
+    return A.map((row,i) =>
+      B[0].map((_,j) =>
+        row.reduce((sum,v,k) => sum+v*B[k][j],0)
+      )
+    );
+  }
+
+  function determinant(A) {
+    const M = A.map(r => [...r]);
+    let det = 1;
+    const n = M.length;
+
+    for (let i=0; i<n; i++) {
+      let p = i;
+
+      for (let r=i+1; r<n; r++) {
+        if (Math.abs(M[r][i]) > Math.abs(M[p][i])) p=r;
+      }
+
+      if (Math.abs(M[p][i]) < EPS) return 0;
+
+      if (p !== i) {
+        [M[i],M[p]] = [M[p],M[i]];
+        det *= -1;
+      }
+
+      const pivot = M[i][i];
+      det *= pivot;
+
+      for (let r=i+1; r<n; r++) {
+        const factor = M[r][i]/pivot;
+        for (let c=i+1; c<n; c++) {
+          M[r][c] -= factor*M[i][c];
+        }
+      }
+    }
+
+    return clean(det);
+  }
+
+  function inverse(A) {
+    const n = A.length;
+
+    const M = A.map((row,i) =>
+      [...row,...identity(n)[i]]
+    );
+
+    for (let i=0; i<n; i++) {
+      let p = i;
+
+      for (let r=i+1; r<n; r++) {
+        if (Math.abs(M[r][i]) > Math.abs(M[p][i])) p=r;
+      }
+
+      if (Math.abs(M[p][i]) < EPS) {
+        throw new Error("Matrix has no inverse.");
+      }
+
+      [M[i],M[p]] = [M[p],M[i]];
+
+      const divisor = M[i][i];
+      for (let c=0; c<2*n; c++) M[i][c] /= divisor;
+
+      for (let r=0; r<n; r++) {
+        if (r===i) continue;
+
+        const factor = M[r][i];
+
+        for (let c=0; c<2*n; c++) {
+          M[r][c] -= factor*M[i][c];
+        }
+      }
+    }
+
+    return M.map(row => row.slice(n));
+  }
+
+  function matrixText(A) {
+    return A.map(row => "[ " + row.join("   ") + " ]").join("\n");
+  }
+
+  function vectorMultiply(A,v) {
+    return A.map(row =>
+      row.reduce((sum,x,j) => sum+x*v[j],0)
+    );
+  }
+
+  function makeQuestion(title, text, answer, marks) {
+    currentQuestion = {title,text,marks};
+    currentAnswer = answer.flat().map(clean);
+    answered = false;
+
+    $("chQuestionTitle").textContent = title;
+    $("chQuestion").textContent = text;
+    $("chAnswer").value = "";
+    $("chFeedback").textContent =
+      "Solve the question and click Submit Answer.";
+  }
+
+  function matrixQuestion(level,n) {
+    let A, B, operation, result, operationName;
+
+    const operations = level === "easy"
+      ? ["add","subtract","det"]
+      : level === "medium"
+      ? ["add","subtract","multiply","det"]
+      : ["multiply","det","inverse"];
+
+    operation = operations[rand(0,operations.length-1)];
+
+    if (operation === "det" || operation === "inverse") {
+      // Diagonal matrices make determinant and inverse questions
+      // reliable and suitable for the selected dimension.
+      A = identity(n).map((row,i) =>
+        row.map((v,j) => v * (i===j ? rand(1,3) : 1))
+      );
+    } else {
+      A = randomMatrix(n,1,3);
+      B = randomMatrix(n,1,3);
+    }
+
+    if (operation === "add") {
+      result = add(A,B);
+      operationName = "Matrix Addition";
+    }
+
+    if (operation === "subtract") {
+      result = subtract(A,B);
+      operationName = "Matrix Subtraction";
+    }
+
+    if (operation === "multiply") {
+      result = multiply(A,B);
+      operationName = "Matrix Multiplication";
+    }
+
+    if (operation === "det") {
+      result = [[determinant(A)]];
+      operationName = "Determinant";
+    }
+
+    if (operation === "inverse") {
+      result = inverse(A);
+      operationName = "Matrix Inverse";
+    }
+
+    let text = "";
+
+    if (operation === "add" || operation === "subtract" ||
+        operation === "multiply") {
+      text =
+        "Matrix A:\n" + matrixText(A) +
+        "\n\nMatrix B:\n" + matrixText(B) +
+        "\n\nFind " + operationName + " of the given matrices.";
+    } else {
+      text =
+        "Matrix A:\n" + matrixText(A) +
+        "\n\nFind the " + operationName + " of Matrix A.";
+    }
+
+    makeQuestion(
+      operationName + " Challenge ("+n+"×"+n+")",
+      text,
+      result,
+      level === "hard" ? 20 : level === "medium" ? 15 : 10
+    );
+  }
+
+  function vectorQuestion(level,n) {
+    let A, v, result, title;
+
+    if (level === "easy") {
+      A = identity(n).map((row,i) =>
+        row.map((x,j) => x*(i===j ? 2 : 0))
+      );
+      title = "Vector Scaling";
+    } else if (level === "medium") {
+      A = identity(n).map((row,i) =>
+        row.map((x,j) => x*(i===j ? 2 : 0))
+      );
+      title = "Matrix-Vector Multiplication";
+    } else {
+      if (n === 2) {
+        A = [[0,-1],[1,0]];
+        title = "2D Rotation by 90°";
+      } else {
+        A = [[0,-1,0],[1,0,0],[0,0,1]];
+        title = "3D Rotation around Z-axis by 90°";
+      }
+    }
+
+    v = Array.from({length:n}, () => rand(1,5));
+    result = vectorMultiply(A,v);
+
+    makeQuestion(
+      title + " ("+(n===2 ? "2D" : "3D")+")",
+      "Transformation Matrix:\n" + matrixText(A) +
+      "\n\nOriginal Vector:\n[ " + v.join(", ") + " ]" +
+      "\n\nCalculate the transformed vector M × V.",
+      [result],
+      level === "hard" ? 20 : level === "medium" ? 15 : 10
+    );
+  }
+
+  function reverseQuestion(level,n) {
+    const factors = level === "easy" ? 2 : level === "medium" ? 3 : 4;
+    const A = identity(n).map((row,i) =>
+      row.map((x,j) => x*(i===j ? factors : 0))
+    );
+
+    const original = Array.from({length:n}, () => rand(1,5));
+    const transformed = vectorMultiply(A,original);
+
+    makeQuestion(
+      "Reverse Vector Solver ("+(n===2 ? "2D" : "3D")+")",
+      "A vector is transformed using this matrix.\n\n" +
+      "Transformation Matrix:\n" + matrixText(A) +
+      "\n\nTransformed Vector:\n[ " + transformed.join(", ") + " ]" +
+      "\n\nFind the original vector using the inverse matrix.",
+      [original],
+      level === "hard" ? 20 : level === "medium" ? 15 : 10
+    );
+  }
+
+  function start() {
+    const level = $("chLevel").value;
+    const category = $("chCategory").value;
+    const sizeChoice = $("chSize").value;
+
+    const n = sizeChoice === "random"
+      ? rand(2,3)
+      : Number(sizeChoice);
+
+    let chosen = category;
+
+    if (chosen === "all") {
+      const choices = ["matrix","vector","reverse"];
+      chosen = choices[rand(0,choices.length-1)];
+    }
+
+    if (chosen === "matrix") matrixQuestion(level,n);
+    if (chosen === "vector") vectorQuestion(level,n);
+    if (chosen === "reverse") reverseQuestion(level,n);
+  }
+
+  function check() {
+    if (!currentQuestion) {
+      $("chFeedback").textContent = "Click Start Challenge first.";
+      return;
+    }
+
+    if (answered) {
+      $("chFeedback").textContent =
+        "You have already submitted this answer. Click Next Question.";
+      return;
+    }
+
+    const raw = $("chAnswer").value.trim();
+
+    if (!raw) {
+      $("chFeedback").textContent = "Please enter your answer first.";
+      return;
+    }
+
+    const values = raw.split(/[,\s]+/).filter(Boolean).map(Number);
+
+    attempts++;
+    answered = true;
+
+    const isCorrect =
+      values.length === currentAnswer.length &&
+      values.every((v,i) =>
+        Number.isFinite(v) &&
+        Math.abs(v-currentAnswer[i]) < EPS
+      );
+
+    if (isCorrect) {
+      score += currentQuestion.marks;
+      correct++;
+
+      $("chFeedback").textContent =
+        "CORRECT! Excellent work!\n" +
+        "You earned " + currentQuestion.marks + " points.";
+    } else {
+      $("chFeedback").textContent =
+        "INCORRECT!\n\nCorrect answer:\n" +
+        currentAnswer.join(", ") +
+        "\n\nReview the calculation and try another question.";
+    }
+
+    updateScore();
+  }
+
+  function updateScore() {
+    $("chScore").textContent = score;
+    $("chAttempts").textContent = attempts;
+    $("chCorrect").textContent = correct;
+
+    const accuracy = attempts
+      ? Math.round(correct/attempts*100)
+      : 0;
+
+    $("chAccuracy").textContent = accuracy + "%";
+
+    $("chProgress").style.width = accuracy + "%";
+  }
+
+  function next() {
+    start();
+  }
+
+  function reset() {
+    score = 0;
+    attempts = 0;
+    correct = 0;
+    currentQuestion = null;
+    currentAnswer = [];
+    answered = false;
+
+    updateScore();
+
+    $("chQuestionTitle").textContent = "Challenge Reset!";
+    $("chQuestion").textContent =
+      "Your score has been reset. Click Start Challenge to begin again.";
+    $("chAnswer").value = "";
+    $("chFeedback").textContent =
+      "Ready for a new challenge!";
+  }
+
+  return {start,check,next,reset};
+
+})();
+</script>
